@@ -37,7 +37,7 @@ public class EntityTest {
 
             // 트랜잭션 커밋
             et.commit();
-        } catch(Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
             // 실패시 트랜잭션 롤백
             et.rollback();
@@ -64,7 +64,7 @@ public class EntityTest {
 
             // 트랜잭션 커밋
             et.commit();
-        } catch(Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
             // 실패시 트랜잭션 롤백
             et.rollback();
@@ -203,8 +203,6 @@ public class EntityTest {
             System.out.println("---트랜잭션 commit 전---");
             et.commit();
             System.out.println("---트랜잭션 commit 후---");
-
-            et.commit();
         } catch (Exception e) {
             throw new RuntimeException(e);
         } finally {
@@ -233,8 +231,33 @@ public class EntityTest {
             System.out.println("---트랜잭션 commit 전---");
             et.commit();
             System.out.println("---트랜잭션 commit 후---");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            em.close();
+        }
+        emf.close();
+    }
 
+    @Test
+    @DisplayName("변경 감지 확인")
+    void test10() {
+        EntityTransaction et = em.getTransaction();
+        et.begin();
+
+        try {
+            Memo memo = em.find(Memo.class, 10L);
+            System.out.println("memo.getId() = " + memo.getId());
+            System.out.println("memo.getUsername() = " + memo.getUsername());
+            System.out.println("memo.getContents() = " + memo.getContents());
+
+            System.out.println("\n수정을 진행 합니다.");
+            memo.setUsername("김수정");
+            memo.setContents("변경 감지 확인");
+
+            System.out.println("---트랜잭션 commit 전---");
             et.commit();
+            System.out.println("---트랜잭션 commit 후---");
         } catch (Exception e) {
             throw new RuntimeException(e);
         } finally {
