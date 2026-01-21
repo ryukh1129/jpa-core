@@ -73,4 +73,68 @@ public class EntityTest {
         }
         emf.close();
     }
+
+    /* Ctrl + Alt + T
+    */
+
+    @Test
+    @DisplayName("1차 캐시: Entity 저장")
+    void test3() {
+        EntityTransaction et = em.getTransaction(); // EntityManager에서 Transaction 가져오기
+        et.begin(); // Transaction 시작
+
+        try {
+            // 저장할 엔터티 객체 생성
+            Memo memo = new Memo();
+            memo.setId(9L);
+            memo.setUsername("김메타9"); // 유저 이름
+            memo.setContents("1차 캐시 Entity 저장"); // 내용 작성
+
+            // 엔터티 매니저가 영속성 컨텍스트에 Entity 관리
+            em.persist(memo);
+
+            // 트랜잭션 커밋
+            et.commit();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            em.close();
+        }
+        emf.close();
+    }
+
+    @Test
+    @DisplayName("1차 캐시 : 캐시 저장소에 해당하는 Id가 존재하지 않는 경우")
+    void test4() {
+        try {
+            Memo memo = em.find(Memo.class, 9L);
+            System.out.println("memo.getId() = " + memo.getId());
+            System.out.println("memo.getUsername() = " + memo.getUsername());
+            System.out.println("memo.Contents() = " + memo.getContents());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            em.close();
+        }
+        emf.close();
+    }
+
+    @Test
+    @DisplayName("1차 캐시 : 캐시 저장소에 해당하는 Id가 존재하는 경우")
+    void test5() {
+        try {
+            Memo memo1 = em.find(Memo.class, 9L);
+            System.out.println("memo 9번 조회 후 캐시 저장소에 보관됨.");
+
+            Memo memo2 = em.find(Memo.class, 9L);
+            System.out.println("memo.getId() = " + memo2.getId());
+            System.out.println("memo.getUsername() = " + memo2.getUsername());
+            System.out.println("memo.Contents() = " + memo2.getContents());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            em.close();
+        }
+        emf.close();
+    }
 }
