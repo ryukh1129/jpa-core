@@ -74,9 +74,6 @@ public class EntityTest {
         emf.close();
     }
 
-    /* Ctrl + Alt + T
-    */
-
     @Test
     @DisplayName("1차 캐시: Entity 저장")
     void test3() {
@@ -130,6 +127,33 @@ public class EntityTest {
             System.out.println("memo.getId() = " + memo2.getId());
             System.out.println("memo.getUsername() = " + memo2.getUsername());
             System.out.println("memo.Contents() = " + memo2.getContents());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        } finally {
+            em.close();
+        }
+        emf.close();
+    }
+
+    @Test
+    @DisplayName("객체 동일성 보장 확인")
+    void test6() {
+        EntityTransaction et = em.getTransaction();
+        et.begin();
+
+        try {
+            Memo memo = new Memo();
+            memo.setId(10L);
+            memo.setUsername("김메타10");
+            memo.setContents("객체 동일성 보장");
+            em.persist(memo);
+
+            Memo memo8 = em.find(Memo.class, 8L);
+            Memo memo8_1 = em.find(Memo.class, 8L);
+            Memo memo9 = em.find(Memo.class, 9L);
+
+            System.out.println("memo8 == memo8_1 : " + (memo8 == memo8_1));
+            System.out.println("memo8 == memo9 : " + (memo8 == memo9));
         } catch (Exception e) {
             throw new RuntimeException(e);
         } finally {
